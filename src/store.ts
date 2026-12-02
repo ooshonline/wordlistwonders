@@ -12,6 +12,7 @@ import type {
   WordSet,
 } from './types';
 import { SEED_SETS } from './seed';
+import { copyStarterSet } from './starterSets';
 import { shuffle } from './generators/random';
 import { fillMissingClues } from './generators/clueSuggest';
 import { moveWordBy, moveWordTo, sameOrder, sortAZ, sortByTier } from './generators/wordOrder';
@@ -250,6 +251,8 @@ export interface StoreActions {
   deleteSet: (id: string) => void;
   /** Add an already-parsed set (from an imported JSON file, F2), open it in the editor. */
   importSet: (set: WordSet) => void;
+  /** Add a copy of a ready-made starter list and open it in the Editor (F5). */
+  addStarterSet: (starterId: string) => void;
   // editor
   setSetName: (v: string) => void;
   setSetTheme: (v: string) => void;
@@ -745,6 +748,16 @@ export const useStore = create<Store>((set, get) => {
           },
         ),
       );
+    },
+    addStarterSet: (starterId) => {
+      const starter = SEED_SETS.find((s) => s.id === starterId);
+      if (!starter) return;
+      const copy = copyStarterSet(starter, get().sets, Date.now());
+      mutateSets(
+        (sets) => [...sets, copy],
+        () => set({ currentSetId: copy.id, view: 'editor' }),
+      );
+      showNotice(`Added "${copy.name}" — ${copy.words.length} words.`);
     },
     importSet: (imported) => {
       mutateSets(

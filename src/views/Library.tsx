@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { C, DISPLAY } from '../tokens';
 import { GreenButton, Icon, icons } from '../components/ui';
 import { AdSlot } from '../components/AdSlot';
+import { SEED_SETS } from '../seed';
 
 const HINT_KEY = 'wordlist_wonders_howitworks_seen';
 
@@ -56,7 +57,27 @@ function HowItWorks() {
   );
 }
 
+// Ready-made lists, each added as a new editable copy.
+function StarterPicker() {
+  const addStarterSet = useStore((s) => s.addStarterSet);
+  return (
+    <div id="starter-lists" role="group" aria-label="Starter lists" style={starterPanel}>
+      <div style={{ fontSize: 14, color: C.ink2, marginBottom: 10 }}>
+        Pick a ready-made list. You get your own copy to change however you like.
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {SEED_SETS.map((s) => (
+          <button key={s.id} type="button" onClick={() => addStarterSet(s.id)} style={editBtn}>
+            {s.name.replace(/ \(CEFR.*\)$/, '')} · {s.words.length} words
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Library() {
+  const [showStarters, setShowStarters] = useState(false);
   const sets = useStore((s) => s.sets);
   const librarySearch = useStore((s) => s.librarySearch);
   const setLibrarySearch = useStore((s) => s.setLibrarySearch);
@@ -78,12 +99,27 @@ export function Library() {
 
   return (
     <div style={{ flex: 1, overflow: 'auto', padding: 32 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+      <div
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}
+      >
         <h1 style={{ fontFamily: DISPLAY, fontSize: 38, margin: 0, color: C.ink }}>My Word Lists</h1>
-        <GreenButton onClick={createSet} style={{ fontSize: 15 }}>
-          + New Set
-        </GreenButton>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => setShowStarters((v) => !v)}
+            aria-expanded={showStarters}
+            aria-controls="starter-lists"
+            style={clearBtn}
+          >
+            Starter Lists
+          </button>
+          <GreenButton onClick={createSet} style={{ fontSize: 15 }}>
+            + New Set
+          </GreenButton>
+        </div>
       </div>
+
+      {showStarters && <StarterPicker />}
 
       <HowItWorks />
 
@@ -109,7 +145,7 @@ export function Library() {
       {noSets && (
         <EmptyState
           title="No word lists yet"
-          body="Start with one list of words — then turn it into four printable worksheets and six projector games in a click."
+          body="Start with one list of words — then turn it into printable worksheets and class games in a click."
           action={
             <GreenButton onClick={createSet} style={{ fontSize: 15 }}>
               + Create your first list
@@ -226,6 +262,14 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
     </div>
   );
 }
+
+const starterPanel: React.CSSProperties = {
+  background: C.surface,
+  border: `2px solid ${C.borderLight}`,
+  borderRadius: 16,
+  padding: 16,
+  marginBottom: 20,
+};
 
 const clearBtn: React.CSSProperties = {
   padding: '10px 18px',
