@@ -9,8 +9,7 @@ import {
   lettersPages,
   pickHidden,
   LETTERS_DEFAULT_BLANKS,
-  LETTERS_MAX_PER_PAGE,
-} from './missingLetters';
+  LETTERS_MAX_PER_PAGE, nextGap } from './missingLetters';
 
 const w = (id: string, text: string): Word => ({ id, text, tier: 'normal' });
 const REPEAT = 200;
@@ -136,5 +135,17 @@ describe('itemBoxPx', () => {
     const big = itemBoxPx(29, l);
     expect(big).toBeLessThan(l.boxPx);
     expect(34 + l.picPx + 10 + 29 * (big + 4) - 4).toBeLessThanOrEqual(712);
+  });
+});
+
+describe('nextGap', () => {
+  const cell = (ch: string, hidden: boolean) => ({ ch, hidden, isLetter: true });
+  const cells = [cell('c', false), cell('a', true), cell('t', true)];
+
+  it('walks the hidden letters left to right, in any reveal order', () => {
+    expect(nextGap(cells, [])).toBe(1);
+    expect(nextGap(cells, [1])).toBe(2);
+    expect(nextGap(cells, [2])).toBe(1);
+    expect(nextGap(cells, [1, 2])).toBe(-1);
   });
 });
