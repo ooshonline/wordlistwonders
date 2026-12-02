@@ -76,7 +76,7 @@ export function FillGaps() {
             alignItems: 'center',
             justifyContent: 'center',
             padding: 0,
-            borderRadius: 14,
+            borderRadius: `calc(${box} * 0.16)`,
           };
           const k = `${item.slotId}-${i}`;
           if (!cell.isLetter) {
