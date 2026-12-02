@@ -21,6 +21,7 @@ import { buildMatchDeck, type MatchCard, type MatchMode } from './generators/mat
 import type { SpellingPrompt } from './generators/spellingTest';
 import type { ScrambleHint } from './generators/wordScramble';
 import { buildSentenceSet, type SentenceCard, type SentenceMode } from './generators/sentenceBuilder';
+import { buildMissingLetters, type LettersItem } from './generators/missingLetters';
 import { buildWordOfDay, type WordOfDayCard } from './generators/wordOfDay';
 import { buildSecretCards, clampSecretSeconds, SECRET_DEFAULT_SECONDS, type SecretCard, type SecretMode } from './generators/secretWord';
 import { TRACE_DEFAULT_PER_PAGE, TRACE_DEFAULT_REPEATS } from './generators/traceWrite';
@@ -132,6 +133,17 @@ export interface SecretState {
   total: number;
 }
 
+/** Fill the Gaps projector game (CX19). */
+export interface GapsState {
+  items: LettersItem[];
+  index: number;
+  /** Cell positions of the current word whose letter has been shown. */
+  revealed: number[];
+  blanks: number;
+  mode: LettersMode;
+  shuffleOrder: boolean;
+}
+
 export interface WordOfDayState {
   /** The built cards for the current session (in presentation order). */
   cards: WordOfDayCard[];
@@ -214,6 +226,7 @@ export interface StoreState {
   match: MatchState;
   sentence: SentenceState;
   wordOfDay: WordOfDayState;
+  gaps: GapsState;
   guess: GuessState;
   secret: SecretState;
   category: CategoryState;
@@ -330,6 +343,12 @@ export interface StoreActions {
   setSentenceShuffle: (v: boolean) => void;
   reshuffleSentence: () => void;
   // word of the day (CX4)
+  /** (Re)build the Fill the Gaps words, optionally changing a setting first. */
+  initGaps: (options?: Partial<Pick<GapsState, 'blanks' | 'mode' | 'shuffleOrder'>>) => void;
+  /** Move to the next (+1) or previous (-1) word, wrapping. */
+  gapsStep: (delta: 1 | -1) => void;
+  revealGaps: (cells: number[]) => void;
+  hideGaps: () => void;
   initWordOfDay: () => void;
   wordOfDayNext: () => void;
   wordOfDayPrev: () => void;
@@ -620,6 +639,7 @@ export const useStore = create<Store>((set, get) => {
     },
     sentence: { mode: 'mixed', cards: [], index: 0, revealed: false, shuffleOrder: false, total: 0 },
     wordOfDay: { cards: [], index: 0, revealed: false, shuffleOrder: false, total: 0 },
+    gaps: { items: [], index: 0, revealed: [], blanks: 1, mode: 'any', shuffleOrder: false },
     guess: { cards: [], index: 0, guessed: [], revealed: false, maxMisses: GUESS_DEFAULT_MISSES, shuffleOrder: false, total: 0 },
     secret: { cards: [], index: 0, revealed: false, mode: 'act', seconds: SECRET_DEFAULT_SECONDS, shuffleOrder: false, total: 0 },
     category: { chips: [], buckets: [], assignments: {}, shuffleOrder: false, bucketCount: 2, total: 0 },
@@ -1296,6 +1316,22 @@ export const useStore = create<Store>((set, get) => {
       get().initSecret();
     },
     reshuffleSecret: () => get().initSecret(),
+
+    // ── fill the gaps (CX19) ──
+    initGaps: (options) => {
+      const st = { ...get().gaps, ...options };
+      const data = buildMissingLetters(getCurrentSet().words, st);
+      set({ gaps: { ...st, items: data.items, index: 0, revealed: [] } });
+    },
+    gapsStep: (delta) =>
+      set((s) => {
+        const n = s.gaps.items.length;
+        if (!n) return {};
+        return { gaps: { ...s.gaps, index: (s.gaps.index + delta + n) % n, revealed: [] } };
+      }),
+    revealGaps: (cells) =>
+      set((s) => ({ gaps: { ...s.gaps, revealed: [...new Set([...s.gaps.revealed, ...cells])] } })),
+    hideGaps: () => set((s) => ({ gaps: { ...s.gaps, revealed: [] } })),
 
     // ── word of the day (CX4) ──
     initWordOfDay: () => {

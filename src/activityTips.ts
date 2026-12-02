@@ -37,6 +37,10 @@ export const ACTIVITY_TIPS: Record<DisplayMode, string[]> = {
     'Give pairs 30 seconds to make a sentence with the word, then share a few aloud.',
     'Show the clue or translation only if a group needs a little help.',
   ],
+  gaps: [
+    'Say the word aloud, then ask the class which letter goes in each box.',
+    'Tap a box to check one letter. A presenter clicker fills the next gap, then moves on.',
+  ],
   wordday: [
     'Start the lesson with one word: say it, look at the picture, and guess the meaning.',
     'Reveal the meaning, then ask students to use the word at least once today.',

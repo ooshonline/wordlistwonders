@@ -7,6 +7,7 @@ import { MissingWord } from '../activities/MissingWord';
 import { Flyswatter } from '../activities/Flyswatter';
 import { Matching } from '../activities/Matching';
 import { SentenceBuilder } from '../activities/SentenceBuilder';
+import { FillGaps } from '../activities/FillGaps';
 import { WordOfDay } from '../activities/WordOfDay';
 import { GuessWord } from '../activities/GuessWord';
 import { SecretWord } from '../activities/SecretWord';
@@ -40,6 +41,8 @@ export function Display() {
       return <GuessWord />;
     case 'secret':
       return <SecretWord />;
+    case 'gaps':
+      return <FillGaps />;
     case 'bingo':
     case 'flashcards':
     case 'wordsearch':

@@ -24,6 +24,7 @@ const MODE_LABELS: Record<DisplayMode, string> = {
   category: 'Category Sort',
   guess: 'Guess the Word',
   secret: 'Secret Word',
+  gaps: 'Fill the Gaps',
   bingo: 'Bingo',
   flashcards: 'Flash Cards',
   wordsearch: 'Word Search',
@@ -37,7 +38,7 @@ const MODE_LABELS: Record<DisplayMode, string> = {
 };
 
 const PRINT_MODES: DisplayMode[] = ['flashcards', 'bingo', 'wordsearch', 'crossword', 'spelling', 'scramble', 'alpha', 'roll', 'trace', 'letters'];
-const PROJECT_MODES: DisplayMode[] = ['grid', 'carousel', 'reveal', 'quiz', 'missing', 'flyswatter', 'matching', 'sentence', 'wordday', 'category', 'guess', 'secret'];
+const PROJECT_MODES: DisplayMode[] = ['grid', 'carousel', 'reveal', 'quiz', 'missing', 'flyswatter', 'matching', 'sentence', 'wordday', 'category', 'guess', 'secret', 'gaps'];
 
 export function App() {
   const view = useStore((s) => s.view);

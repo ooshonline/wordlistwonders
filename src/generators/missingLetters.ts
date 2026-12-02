@@ -184,3 +184,9 @@ export function itemBoxPx(cells: number, layout: LettersLayout): number {
   const widthFit = Math.floor((avail + BOX_GAP) / Math.max(1, cells) - BOX_GAP);
   return Math.max(12, Math.min(layout.boxPx, widthFit));
 }
+
+/** Projector game (CX19): the next still-hidden letter position, left to right,
+ *  or -1 when every gap in the word has been filled. */
+export function nextGap(cells: LetterCell[], revealed: number[]): number {
+  return cells.findIndex((c, i) => c.hidden && !revealed.includes(i));
+}

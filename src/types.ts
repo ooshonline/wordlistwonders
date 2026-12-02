@@ -61,6 +61,7 @@ export type DisplayMode =
   | 'category'
   | 'guess'
   | 'secret'
+  | 'gaps'
   | 'flashcards'
   | 'bingo'
   | 'wordsearch'
