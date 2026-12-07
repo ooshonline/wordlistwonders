@@ -329,7 +329,7 @@ function Toolbar() {
           <button
             type="button"
             onClick={openPrint}
-            style={{ ...navBtnOutline, display: isSheet ? 'none' : 'inline-flex' }}
+            style={{ ...navBtnOutline, display: isSheet || set?.words.length === 0 ? 'none' : 'inline-flex' }}
           >
             Word Bank Handout
           </button>

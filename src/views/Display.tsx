@@ -1,4 +1,4 @@
-import { useStore } from '../store';
+import { useStore, currentSet } from '../store';
 import { WordWall } from '../activities/WordWall';
 import { Carousel } from '../activities/Carousel';
 import { Reveal } from '../activities/Reveal';
@@ -13,9 +13,14 @@ import { GuessWord } from '../activities/GuessWord';
 import { SecretWord } from '../activities/SecretWord';
 import { CategorySort } from '../activities/CategorySort';
 import { SheetWorkspace } from '../sheets/SheetWorkspace';
+import { EmptyList } from '../components/EmptyList';
 
 export function Display() {
   const mode = useStore((s) => s.displayMode);
+  // A list with no words would give a blank board or an empty printed page, so
+  // every activity shows the same "add words" prompt instead (U6).
+  const isEmpty = useStore((s) => currentSet(s)?.words.length === 0);
+  if (isEmpty) return <EmptyList />;
   switch (mode) {
     case 'grid':
       return <WordWall />;
