@@ -77,6 +77,7 @@ export function SheetPageView({ page }: { page: SheetPage }) {
       {page.kind === 'roll' && <RollBody page={page} />}
       {page.kind === 'trace' && <TraceBody page={page} />}
       {page.kind === 'letters' && <LettersBody page={page} />}
+      {page.kind === 'picmatch' && <PicMatchBody page={page} />}
 
       {page.credit && (
         <div
@@ -388,6 +389,59 @@ const scrambleFirst: CSSProperties = {
   fontWeight: 800,
   color: C.placeholderInk,
 };
+
+/** Width of the open space between the two columns of dots (students draw here). */
+const MATCH_GAP = 232;
+
+function PicMatchBody({ page }: { page: Extract<SheetPage, { kind: 'picmatch' }> }) {
+  const { rowPx, picPx, fontPx } = page;
+  const row: CSSProperties = { height: rowPx, display: 'flex', alignItems: 'center', gap: 12 };
+  const dot = <span style={{ width: 12, height: 12, borderRadius: 999, background: C.ink, flex: 'none' }} />;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ fontSize: 15, fontWeight: 700 }}>
+        {page.isKey ? 'Answer key.' : 'Draw a line from each picture to its word.'}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div>
+          {page.pictures.map((p) => (
+            <div key={p.slotId} style={row}>
+              <span style={{ width: 28, fontWeight: 800, fontSize: 16 }}>{p.num}.</span>
+              <div style={{ width: picPx, height: picPx, border: `2px solid ${C.borderLight}`, borderRadius: 14, padding: 4 }}>
+                <ImageSlot id={p.slotId} fit="contain" shape="rounded" radius={10} placeholder="" />
+              </div>
+              {dot}
+            </div>
+          ))}
+        </div>
+        <svg width={MATCH_GAP} height={rowPx * page.pictures.length} style={{ flex: 'none' }} aria-hidden>
+          {page.isKey &&
+            page.words.map((w, i) => (
+              <line
+                key={w.text}
+                x1={0}
+                y1={rowPx * (w.match + 0.5)}
+                x2={MATCH_GAP}
+                y2={rowPx * (i + 0.5)}
+                stroke={C.tealDeep}
+                strokeWidth={3}
+              />
+            ))}
+        </svg>
+        <div style={{ width: 240 }}>
+          {page.words.map((w) => (
+            <div key={w.text} style={row}>
+              {dot}
+              <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: fontPx, lineHeight: 1.15, minWidth: 0, overflowWrap: 'anywhere' }}>
+                {w.text}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function LettersBody({ page }: { page: Extract<SheetPage, { kind: 'letters' }> }) {
   const { picPx } = page;

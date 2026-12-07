@@ -58,6 +58,7 @@ export function Display() {
     case 'roll':
     case 'trace':
     case 'letters':
+    case 'picmatch':
       return <SheetWorkspace />;
     default:
       return null;

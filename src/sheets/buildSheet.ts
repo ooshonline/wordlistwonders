@@ -11,6 +11,8 @@ import { alphabetize, buildWordScramble, scramblePages, type ScrambleHint } from
 import { alphaEligible, buildAlphaOrder } from '../generators/alphaOrder';
 import { buildRollRead, ROLL_COLS, type RollCell } from '../generators/rollRead';
 import { buildTraceWrite, type TraceItem } from '../generators/traceWrite';
+import { buildPictureMatch, picMatchLayout } from '../generators/pictureMatch';
+import { getSlot } from '../images';
 import { buildMissingLetters, itemBoxPx, lettersLayout, lettersPages, type LetterCell } from '../generators/missingLetters';
 import type { StoreState } from '../store';
 
@@ -189,7 +191,20 @@ export interface LettersPage {
   showNameLine: boolean;
   credit?: string;
 }
-export type SheetPage = BingoPage | FlashPage | SearchPage | CrossPage | SpellingPage | ScramblePage | AlphaPage | RollPage | TracePage | LettersPage;
+export interface PicMatchPage {
+  kind: 'picmatch';
+  pictures: { num: number; slotId: string }[];
+  words: { text: string; match: number }[];
+  rowPx: number;
+  picPx: number;
+  fontPx: number;
+  isKey: boolean;
+  title: string;
+  subtitle: string;
+  showNameLine: boolean;
+  credit?: string;
+}
+export type SheetPage = PicMatchPage | BingoPage | FlashPage | SearchPage | CrossPage | SpellingPage | ScramblePage | AlphaPage | RollPage | TracePage | LettersPage;
 
 export interface SheetData {
   pages: SheetPage[];
@@ -541,6 +556,42 @@ export function buildSheet(kind: DisplayMode, set: WordSet, state: StoreState): 
     const skipped = words.filter((w) => (w.text || '').trim()).length - data.total;
     if (data.total === 0) warning = 'Add some words to this list to build a Missing Letters sheet.';
     else if (skipped > 0) warning = `${skipped} one-letter word(s) are left out — there's nothing to fill in.`;
+  }
+
+  if (kind === 'picmatch') {
+    const pm = state.picmatch;
+    const hasPicture = (id: string) => !!getSlot('slot-' + id);
+    // The key shares the student build, so it always matches. Which words have a
+    // picture is part of the cache key because it can change in the preview.
+    const data = memoPuzzle(
+      `picmatch|${sig}|${words.map((w) => (hasPicture(w.id) ? 1 : 0)).join('')}|${pm.perPage}|${pm.shuffleOrder}|${state.salt.picmatch}`,
+      () => buildPictureMatch(words, hasPicture, pm),
+    );
+    const count = `${data.total} picture${data.total === 1 ? '' : 's'}`;
+    for (const isKey of pm.answerKey ? [false, true] : [false]) {
+      data.pages.forEach((pg, i) =>
+        pages.push({
+          kind: 'picmatch',
+          pictures: pg.pictures.map((p) => ({ num: p.num, slotId: 'slot-' + p.id })),
+          words: pg.words,
+          ...picMatchLayout(pg.pictures.length, Math.max(...pg.words.map((w) => w.text.length))),
+          isKey,
+          title: listName + ' — Picture Match' + (isKey ? ' (Answer Key)' : ''),
+          subtitle: count + (data.pages.length > 1 ? ` · Page ${i + 1} of ${data.pages.length}` : ''),
+          showNameLine: !isKey,
+        }),
+      );
+    }
+    kindLabel = 'Picture Match';
+    summary = `${count} · ${pages.length} page(s)`;
+    if (data.total < 2) {
+      // One pair is nothing to match, so print nothing and say what's needed.
+      pages.length = 0;
+      summary = `${count} · 0 page(s)`;
+      warning = 'Picture Match needs at least 2 words with pictures. Click Edit Set above and add a picture to each word.';
+    } else if (data.noPicture > 0) {
+      warning = `${data.noPicture} word(s) without a picture are left out. Add pictures in Edit Set to include them.`;
+    }
   }
 
   // Stamp the opt-in credit line onto every page (off by default).

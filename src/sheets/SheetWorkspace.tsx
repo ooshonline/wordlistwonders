@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { subscribeSlots } from '../images';
+import { PICMATCH_PER_PAGE_CHOICES } from '../generators/pictureMatch';
 import { ROLL_ROW_CHOICES } from '../generators/rollRead';
 import { TRACE_PER_PAGE_CHOICES, TRACE_REPEAT_CHOICES } from '../generators/traceWrite';
 import { useStore, currentSet } from '../store';
@@ -41,11 +43,18 @@ export function SheetWorkspace() {
   // Crossword clue-suggestion affordance (F6): only when clues are actually blank.
   const blankClues = kind === 'crossword' ? set.words.filter((w) => !hasClue(w)).length : 0;
 
+  // Picture Match depends on which words have pictures, so rebuild when one changes.
+  const [slotRev, setSlotRev] = useState(0);
+  useEffect(() => {
+    const unsubscribe = subscribeSlots(() => setSlotRev((r) => r + 1));
+    return () => void unsubscribe();
+  }, []);
+
   const data = useMemo(
     () => buildSheet(kind, set, state),
     // Rebuild when inputs that affect the sheet change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [kind, set, state.bingo, state.flash, state.wordsearch, state.crossword, state.spelling, state.scramble, state.alpha, state.roll, state.trace, state.letters, state.salt, state.printCredit],
+    [kind, set, state.bingo, state.flash, state.wordsearch, state.crossword, state.spelling, state.scramble, state.alpha, state.roll, state.trace, state.letters, state.picmatch, state.salt, state.printCredit, slotRev],
   );
 
   // Live preview zoom from the measured column width.
@@ -105,7 +114,7 @@ export function SheetWorkspace() {
           {data.showShuffle && (
             <button
               type="button"
-              onClick={() => reshuffle(kind as 'bingo' | 'wordsearch' | 'crossword' | 'spelling' | 'scramble' | 'alpha' | 'roll' | 'letters')}
+              onClick={() => reshuffle(kind as 'bingo' | 'wordsearch' | 'crossword' | 'spelling' | 'scramble' | 'alpha' | 'roll' | 'letters' | 'picmatch')}
               style={outlineBtn}
             >
               Shuffle
@@ -427,6 +436,8 @@ function SheetControls({ kind }: { kind: DisplayMode }) {
   const setTraceRepeats = useStore((s) => s.setTraceRepeats);
   const setTracePictures = useStore((s) => s.setTracePictures);
   const setScrambleHint = useStore((s) => s.setScrambleHint);
+  const picmatch = useStore((s) => s.picmatch);
+  const setPicMatch = useStore((s) => s.setPicMatch);
   const letters = useStore((s) => s.letters);
   const setLettersBlanks = useStore((s) => s.setLettersBlanks);
   const setLettersMode = useStore((s) => s.setLettersMode);
@@ -705,6 +716,39 @@ function SheetControls({ kind }: { kind: DisplayMode }) {
           name="vw-alphakey"
           value={alpha.answerKey}
           onChange={setAlphaAnswerKey}
+          options={[
+            { value: true, label: 'Include' },
+            { value: false, label: 'Skip' },
+          ]}
+        />
+      </>
+    );
+  }
+  if (kind === 'picmatch') {
+    return (
+      <>
+        <LabeledSeg
+          label="Per page"
+          name="vw-picper"
+          value={picmatch.perPage}
+          onChange={(perPage) => setPicMatch({ perPage })}
+          options={PICMATCH_PER_PAGE_CHOICES.map((n) => ({ value: n, label: String(n) }))}
+        />
+        <LabeledSeg
+          label="Order"
+          name="vw-picorder"
+          value={picmatch.shuffleOrder}
+          onChange={(shuffleOrder) => setPicMatch({ shuffleOrder })}
+          options={[
+            { value: false, label: 'List order' },
+            { value: true, label: 'Shuffle' },
+          ]}
+        />
+        <LabeledSeg
+          label="Answer key"
+          name="vw-pickey"
+          value={picmatch.answerKey}
+          onChange={(answerKey) => setPicMatch({ answerKey })}
           options={[
             { value: true, label: 'Include' },
             { value: false, label: 'Skip' },

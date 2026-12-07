@@ -25,6 +25,7 @@ import { buildMissingLetters, type LettersItem } from './generators/missingLette
 import { buildWordOfDay, type WordOfDayCard } from './generators/wordOfDay';
 import { buildSecretCards, clampSecretSeconds, SECRET_DEFAULT_SECONDS, type SecretCard, type SecretMode } from './generators/secretWord';
 import { TRACE_DEFAULT_PER_PAGE, TRACE_DEFAULT_REPEATS } from './generators/traceWrite';
+import { PICMATCH_DEFAULT_PER_PAGE } from './generators/pictureMatch';
 import { LETTERS_DEFAULT_BLANKS, LETTERS_DEFAULT_PER_PAGE, type LettersMode } from './generators/missingLetters';
 import { buildGuessCards, clampMisses, guessProgress, GUESS_DEFAULT_MISSES, type GuessCard } from './generators/guessWord';
 import {
@@ -211,6 +212,8 @@ export interface StoreState {
   roll: { rows: number; shuffleOrder: boolean; pictures: boolean };
   /** Trace & Write worksheet: words per page, hollow copies per row, picture cues. */
   trace: { perPage: number; repeats: number; pictures: boolean };
+  /** Picture Match worksheet (CX14). */
+  picmatch: { perPage: number; shuffleOrder: boolean; answerKey: boolean };
   /** Missing Letters worksheet (CX18): letters hidden per word, which letters, layout. */
   letters: { blanks: number; mode: LettersMode; pictures: boolean; wordBank: boolean; perPage: number; shuffleOrder: boolean; answerKey: boolean };
   currentSetId: string;
@@ -236,7 +239,7 @@ export interface StoreState {
   /** Optional "Made with Wordlist Wonders" credit line on printed worksheets. */
   printCredit: boolean;
   /** Per-kind shuffle salt; incrementing busts the puzzle memo cache. */
-  salt: { bingo: number; wordsearch: number; crossword: number; spelling: number; scramble: number; alpha: number; roll: number; letters: number };
+  salt: { bingo: number; wordsearch: number; crossword: number; spelling: number; scramble: number; alpha: number; roll: number; letters: number; picmatch: number };
   sets: WordSet[];
 }
 
@@ -421,6 +424,7 @@ export interface StoreActions {
   setTracePerPage: (v: number) => void;
   setTraceRepeats: (v: number) => void;
   setTracePictures: (v: boolean) => void;
+  setPicMatch: (patch: Partial<{ perPage: number; shuffleOrder: boolean; answerKey: boolean }>) => void;
   setLettersBlanks: (v: number) => void;
   setLettersMode: (v: LettersMode) => void;
   setLettersPictures: (v: boolean) => void;
@@ -428,7 +432,7 @@ export interface StoreActions {
   setLettersPerPage: (v: number) => void;
   setLettersShuffle: (v: boolean) => void;
   setLettersAnswerKey: (v: boolean) => void;
-  reshuffleSheet: (kind: 'bingo' | 'wordsearch' | 'crossword' | 'spelling' | 'scramble' | 'alpha' | 'roll' | 'letters') => void;
+  reshuffleSheet: (kind: 'bingo' | 'wordsearch' | 'crossword' | 'spelling' | 'scramble' | 'alpha' | 'roll' | 'letters' | 'picmatch') => void;
   toggleSheetEditor: () => void;
   setSheetColW: (w: number) => void;
   setPrintCredit: (v: boolean) => void;
@@ -597,6 +601,7 @@ export const useStore = create<Store>((set, get) => {
     alpha: { groupSize: 5, shuffleGroups: false, answerKey: true },
     roll: { rows: 6, shuffleOrder: false, pictures: false },
     trace: { perPage: TRACE_DEFAULT_PER_PAGE, repeats: TRACE_DEFAULT_REPEATS, pictures: false },
+    picmatch: { perPage: PICMATCH_DEFAULT_PER_PAGE, shuffleOrder: false, answerKey: true },
     letters: { blanks: LETTERS_DEFAULT_BLANKS, mode: 'any', pictures: false, wordBank: true, perPage: LETTERS_DEFAULT_PER_PAGE, shuffleOrder: false, answerKey: true },
     currentSetId: initial.currentSetId,
     selectedWordId: null,
@@ -647,7 +652,7 @@ export const useStore = create<Store>((set, get) => {
     sheetEditorOpen: false,
     sheetColW: 900,
     printCredit: false,
-    salt: { bingo: 0, wordsearch: 0, crossword: 0, spelling: 0, scramble: 0, alpha: 0, roll: 0, letters: 0 },
+    salt: { bingo: 0, wordsearch: 0, crossword: 0, spelling: 0, scramble: 0, alpha: 0, roll: 0, letters: 0, picmatch: 0 },
     sets: initial.sets,
 
     // ── navigation ──
@@ -1472,6 +1477,7 @@ export const useStore = create<Store>((set, get) => {
     setTracePerPage: (v) => set((s) => ({ trace: { ...s.trace, perPage: v } })),
     setTraceRepeats: (v) => set((s) => ({ trace: { ...s.trace, repeats: v } })),
     setTracePictures: (v) => set((s) => ({ trace: { ...s.trace, pictures: v } })),
+    setPicMatch: (patch) => set((s) => ({ picmatch: { ...s.picmatch, ...patch } })),
     setLettersBlanks: (v) => set((s) => ({ letters: { ...s.letters, blanks: v } })),
     setLettersMode: (v) => set((s) => ({ letters: { ...s.letters, mode: v } })),
     setLettersPictures: (v) => set((s) => ({ letters: { ...s.letters, pictures: v } })),
