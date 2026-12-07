@@ -35,9 +35,10 @@ const MODE_LABELS: Record<DisplayMode, string> = {
   roll: 'Roll & Read',
   trace: 'Trace & Write',
   letters: 'Missing Letters',
+  picmatch: 'Picture Match',
 };
 
-const PRINT_MODES: DisplayMode[] = ['flashcards', 'bingo', 'wordsearch', 'crossword', 'spelling', 'scramble', 'alpha', 'roll', 'trace', 'letters'];
+const PRINT_MODES: DisplayMode[] = ['flashcards', 'bingo', 'wordsearch', 'crossword', 'spelling', 'scramble', 'alpha', 'roll', 'trace', 'letters', 'picmatch'];
 const PROJECT_MODES: DisplayMode[] = ['grid', 'carousel', 'reveal', 'quiz', 'missing', 'flyswatter', 'matching', 'sentence', 'wordday', 'category', 'guess', 'secret', 'gaps'];
 
 export function App() {

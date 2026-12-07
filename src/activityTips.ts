@@ -93,6 +93,10 @@ export const ACTIVITY_TIPS: Record<DisplayMode, string[]> = {
     'Students fill in the missing letters to finish each word. Use the word bank for extra support.',
     'Vowels only is great for practicing short vowel sounds. Say each word aloud together first.',
   ],
+  picmatch: [
+    'Students draw a line from each picture to its word. Name the pictures together first.',
+    'Pictures come from your word list, so add one to each word you want on the sheet.',
+  ],
   trace: [
     'Students trace each word slowly, then write it on the empty lines below.',
     'Say the word aloud while tracing it. Fewer words per page means bigger letters.',
