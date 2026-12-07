@@ -197,6 +197,18 @@ input[type='range'] {
   }
 }
 
+/* Phones: the wrapped toolbar can be taller than the screen, which squeezed the
+   activity below it to nothing. Let the whole page scroll and keep the activity
+   area a usable height (B8). */
+@media screen and (max-width: 640px) {
+  .vw-app-root {
+    overflow-y: auto !important;
+  }
+  .vw-content-area {
+    flex: 1 0 80vh !important;
+  }
+}
+
 /* ── Print pipeline ─────────────────────────────────────────────────────────
    Screen and print share one DOM; print is driven by body[data-print-mode].
    Use `visibility`, not `display` — a display:none ancestor cascade would

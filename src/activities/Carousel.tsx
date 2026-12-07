@@ -31,10 +31,10 @@ export function Carousel() {
         alignItems: 'center',
         justifyContent: 'center',
         gap: 28,
-        padding: 32,
+        padding: 'clamp(12px, 4vw, 32px)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 3vw, 32px)', maxWidth: '100%' }}>
         <button type="button" aria-label="Previous" onClick={prev} style={navBtn}>
           <Icon path={icons.chevronLeft} size={26} />
         </button>
@@ -42,6 +42,8 @@ export function Carousel() {
           style={{
             ...(w ? contentBoxStyle(w.tier, preset, showImage, showText) : {}),
             width: 420,
+            minWidth: 0, // lets the card shrink on a phone so both arrows stay on screen
+            overflowWrap: 'anywhere',
             textAlign: 'center',
             animation: 'vw-pop 0.25s ease',
           }}
@@ -136,6 +138,7 @@ const navBtn: React.CSSProperties = {
   width: 56,
   height: 56,
   borderRadius: 999,
+  flexShrink: 0,
   background: C.track,
   border: 'none',
   color: C.ink,
