@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { useStore, currentSet } from '../store';
 import { C, DISPLAY, BODY } from '../tokens';
 import { ImageSlot } from '../components/ImageSlot';
-import { Icon, icons, LabeledSeg } from '../components/ui';
+import { Icon, icons, LabeledSeg, Kbd, KeyTip } from '../components/ui';
+import { useActivityKeys, FORWARD_KEYS, BACK_KEYS } from '../components/activityKeys';
 
 // Word of the Day projector activity (CX4). A calm, single-word focus: one word
 // at a time, big, with its picture front and center. The class sees the word +
@@ -32,6 +33,16 @@ export function WordOfDay() {
   const { cards, index, total, revealed, shuffleOrder } = wordOfDay;
   const card = total ? cards[index % total] : undefined;
 
+  // Clicker/keyboard: →/PageDown next word, ←/PageUp previous, Space/Enter shows
+  // or hides the hint. Declared before the empty-list return (hook order).
+  useActivityKeys((key) => {
+    if (!total) return false;
+    if (key === ' ' || key === 'Enter') { toggleReveal(); return true; }
+    if (FORWARD_KEYS.includes(key)) { next(); return true; }
+    if (BACK_KEYS.includes(key)) { prev(); return true; }
+    return false;
+  });
+
   if (!total || !card) {
     return (
       <div style={emptyWrap}>
@@ -57,6 +68,9 @@ export function WordOfDay() {
         padding: 32,
       }}
     >
+      <KeyTip>
+        Tip: <Kbd>→</Kbd> next word, <Kbd>←</Kbd> previous, <Kbd>Space</Kbd> shows the hint.
+      </KeyTip>
       <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
         <button type="button" aria-label="Previous word" onClick={prev} style={navBtn}>
           <Icon path={icons.chevronLeft} size={26} />
