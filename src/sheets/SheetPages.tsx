@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { C, DISPLAY } from '../tokens';
 import { ImageSlot } from '../components/ImageSlot';
 import type { SheetPage } from './buildSheet';
+import { isOneSound } from '../generators/missingLetters';
 import { traceFontPx } from '../generators/traceWrite';
 import {
   bingoCellImageStyle,
@@ -447,9 +448,11 @@ function LettersBody({ page }: { page: Extract<SheetPage, { kind: 'letters' }> }
   const { picPx } = page;
   const instruction = page.isKey
     ? 'Answer key — the missing letters are shaded.'
-    : page.wordBank.length
-      ? 'Fill in the missing letters to make a word from the word bank.'
-      : 'Fill in the missing letters to finish each word.';
+    : isOneSound(page.mode)
+      ? `Listen to each word. Write its ${page.mode} letter.`
+      : page.wordBank.length
+        ? 'Fill in the missing letters to make a word from the word bank.'
+        : 'Fill in the missing letters to finish each word.';
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 20 }}>

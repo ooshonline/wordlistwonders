@@ -91,7 +91,7 @@ export const ACTIVITY_TIPS: Record<DisplayMode, string[]> = {
   ],
   letters: [
     'Students fill in the missing letters to finish each word. Use the word bank for extra support.',
-    'Vowels only is great for practicing short vowel sounds. Say each word aloud together first.',
+    'Vowels only practices vowel sounds; First or Last letter practices beginning and ending sounds. Say each word aloud first.',
   ],
   picmatch: [
     'Students draw a line from each picture to its word. Name the pictures together first.',

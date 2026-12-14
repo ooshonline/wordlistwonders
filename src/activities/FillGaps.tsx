@@ -4,7 +4,7 @@ import { C, DISPLAY } from '../tokens';
 import { ImageSlot } from '../components/ImageSlot';
 import { Icon, icons, Kbd, KeyTip, LabeledSeg } from '../components/ui';
 import { useActivityKeys, FORWARD_KEYS, BACK_KEYS } from '../components/activityKeys';
-import { nextGap } from '../generators/missingLetters';
+import { isOneSound, nextGap, type LettersMode } from '../generators/missingLetters';
 
 // Fill the Gaps projector game (CX19): one word, big, with 1–3 letters missing.
 // The class says each missing letter, then the teacher taps its box to check.
@@ -134,25 +134,29 @@ export function FillGaps() {
       </div>
 
       <div style={row}>
-        <LabeledSeg
-          label="Missing"
-          name="vw-gaps-blanks"
-          value={blanks}
-          onChange={(v) => initGaps({ blanks: Number(v) })}
-          options={[
-            { value: 1, label: '1' },
-            { value: 2, label: '2' },
-            { value: 3, label: '3' },
-          ]}
-        />
+        {!isOneSound(mode) && (
+          <LabeledSeg
+            label="Missing"
+            name="vw-gaps-blanks"
+            value={blanks}
+            onChange={(v) => initGaps({ blanks: Number(v) })}
+            options={[
+              { value: 1, label: '1' },
+              { value: 2, label: '2' },
+              { value: 3, label: '3' },
+            ]}
+          />
+        )}
         <LabeledSeg
           label="Which letters"
           name="vw-gaps-mode"
           value={mode}
-          onChange={(v) => initGaps({ mode: v === 'vowels' ? 'vowels' : 'any' })}
+          onChange={(v) => initGaps({ mode: v as LettersMode })}
           options={[
             { value: 'any', label: 'Any' },
             { value: 'vowels', label: 'Vowels only' },
+            { value: 'first', label: 'First letter' },
+            { value: 'last', label: 'Last letter' },
           ]}
         />
         <LabeledSeg
