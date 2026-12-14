@@ -13,7 +13,7 @@ import { buildRollRead, ROLL_COLS, type RollCell } from '../generators/rollRead'
 import { buildTraceWrite, type TraceItem } from '../generators/traceWrite';
 import { buildPictureMatch, picMatchLayout } from '../generators/pictureMatch';
 import { getSlot } from '../images';
-import { buildMissingLetters, itemBoxPx, lettersLayout, lettersPages, type LetterCell } from '../generators/missingLetters';
+import { buildMissingLetters, itemBoxPx, lettersLayout, lettersPages, type LetterCell, type LettersMode } from '../generators/missingLetters';
 import type { StoreState } from '../store';
 
 /** Free-distribution credit stamped on printed worksheets when opted in (M1). */
@@ -177,6 +177,7 @@ export interface LettersItemView {
 }
 export interface LettersPage {
   kind: 'letters';
+  mode: LettersMode;
   items: LettersItemView[];
   /** Grid columns + box / picture sizes that fit this page (lettersLayout). */
   cols: 1 | 2;
@@ -536,6 +537,7 @@ export function buildSheet(kind: DisplayMode, set: WordSet, state: StoreState): 
       const layout = lettersLayout(Math.max(...chunk.map((it) => it.cells.length)), chunk.length, ml.pictures);
       return {
         kind: 'letters',
+        mode: ml.mode,
         // The key shows every box filled; hidden letters are highlighted.
         items: chunk.map((it) => ({ num: it.num, cells: it.cells, boxPx: itemBoxPx(it.cells.length, layout), slotId: it.slotId })),
         ...layout,

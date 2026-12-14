@@ -31,6 +31,20 @@ describe('clampBlanks', () => {
   });
 });
 
+describe('pickHidden first / last', () => {
+  it('hides only the first letter, however many blanks are asked for', () => {
+    expect([...pickHidden('apple', 3, 'first')]).toEqual([0]);
+  });
+  it('hides only the last letter, ignoring trailing punctuation', () => {
+    expect([...pickHidden('apple', 3, 'last')]).toEqual([4]);
+    expect([...pickHidden('go!', 2, 'last')]).toEqual([1]);
+  });
+  it('uses the first and last letter of a whole phrase', () => {
+    expect([...pickHidden('ice cream', 1, 'first')]).toEqual([0]);
+    expect([...pickHidden('ice cream', 1, 'last')]).toEqual([8]);
+  });
+});
+
 describe('pickHidden', () => {
   it('hides exactly the requested count when the word is long enough', () => {
     for (let i = 0; i < REPEAT; i++) expect(pickHidden('elephant', 3, 'any').size).toBe(3);

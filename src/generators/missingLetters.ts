@@ -15,8 +15,12 @@ export const LETTERS_DEFAULT_BLANKS = 2;
 export const LETTERS_MAX_PER_PAGE = 12;
 export const LETTERS_DEFAULT_PER_PAGE = 10;
 
-/** Which letters may be hidden: any letter, or vowels only (a e i o u). */
-export type LettersMode = 'any' | 'vowels';
+/** Which letters may be hidden: any letter, vowels only (a e i o u), or just
+ *  the first / last letter (initial and final sounds). */
+export type LettersMode = 'any' | 'vowels' | 'first' | 'last';
+
+/** First / last modes always hide exactly one letter, so "how many" doesn't apply. */
+export const isOneSound = (mode: LettersMode) => mode === 'first' || mode === 'last';
 
 export interface LetterCell {
   /** The character (lowercase letters; spaces / hyphens kept as typed). */
@@ -81,12 +85,15 @@ function clampPerPage(n: number | undefined): number {
  *   instead (the first sound is the strongest cue for young readers).
  * - Vowels mode hides only vowels; a word with no vowels ("myth", "gym")
  *   falls back to any letter so it still has a gap to fill.
+ * - First / last modes hide exactly that letter, whatever `blanks` says.
  */
 export function pickHidden(text: string, blanks: number, mode: LettersMode): Set<number> {
   const chars = [...norm(text).toLowerCase()];
   const letterIdx = chars.map((c, i) => (isLetter(c) ? i : -1)).filter((i) => i >= 0);
   const cap = Math.min(clampBlanks(blanks), letterIdx.length - 1);
   if (cap < 1) return new Set();
+  if (mode === 'first') return new Set([letterIdx[0]]);
+  if (mode === 'last') return new Set([letterIdx[letterIdx.length - 1]]);
 
   let pool = mode === 'vowels' ? letterIdx.filter((i) => isVowel(chars[i])) : letterIdx;
   if (pool.length === 0) pool = letterIdx;

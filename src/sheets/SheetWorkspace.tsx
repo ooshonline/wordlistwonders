@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { subscribeSlots } from '../images';
 import { PICMATCH_PER_PAGE_CHOICES } from '../generators/pictureMatch';
+import { isOneSound } from '../generators/missingLetters';
 import { ROLL_ROW_CHOICES } from '../generators/rollRead';
 import { TRACE_PER_PAGE_CHOICES, TRACE_REPEAT_CHOICES } from '../generators/traceWrite';
 import { useStore, currentSet } from '../store';
@@ -760,13 +761,15 @@ function SheetControls({ kind }: { kind: DisplayMode }) {
   if (kind === 'letters') {
     return (
       <>
-        <LabeledSeg
-          label="Missing"
-          name="vw-letblanks"
-          value={letters.blanks}
-          onChange={setLettersBlanks}
-          options={[1, 2, 3].map((n) => ({ value: n, label: n === 1 ? '1 letter' : `${n} letters` }))}
-        />
+        {!isOneSound(letters.mode) && (
+          <LabeledSeg
+            label="Missing"
+            name="vw-letblanks"
+            value={letters.blanks}
+            onChange={setLettersBlanks}
+            options={[1, 2, 3].map((n) => ({ value: n, label: n === 1 ? '1 letter' : `${n} letters` }))}
+          />
+        )}
         <LabeledSeg
           label="Which letters"
           name="vw-letmode"
@@ -775,6 +778,8 @@ function SheetControls({ kind }: { kind: DisplayMode }) {
           options={[
             { value: 'any', label: 'Any' },
             { value: 'vowels', label: 'Vowels only' },
+            { value: 'first', label: 'First letter' },
+            { value: 'last', label: 'Last letter' },
           ]}
         />
         <LabeledSeg
