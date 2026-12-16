@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore, currentSet } from '../store';
 import { C, DISPLAY } from '../tokens';
+import { Confetti } from '../components/Confetti';
 import { ImageSlot } from '../components/ImageSlot';
 import { Icon, icons, Kbd, KeyTip, LabeledSeg } from '../components/ui';
 import { useActivityKeys, FORWARD_KEYS, BACK_KEYS } from '../components/activityKeys';
@@ -24,6 +25,17 @@ export function FillGaps() {
   }, [set.id, initGaps]);
 
   const item = items[index];
+
+  // Celebrate (G9) when the last missing letter is revealed. Only a false -> true
+  // change on the same word counts, so stepping to a word never fires it.
+  const isSolved = !!item && nextGap(item.cells, revealed) < 0;
+  const prevSolved = useRef({ slot: item?.slotId, solved: isSolved });
+  const [burst, setBurst] = useState(0);
+  useEffect(() => {
+    const prev = prevSolved.current;
+    if (item && prev.slot === item.slotId && !prev.solved && isSolved) setBurst((b) => b + 1);
+    prevSolved.current = { slot: item?.slotId, solved: isSolved };
+  }, [item, isSolved]);
 
   useActivityKeys((key) => {
     if (!item) return false;
@@ -57,6 +69,7 @@ export function FillGaps() {
 
   return (
     <div style={wrap}>
+      {burst > 0 && <Confetti burstKey={burst} pieces={50} />}
       {contentMode !== 'wordOnly' && (
         <div style={{ width: 'min(300px, 70%)', height: 'min(220px, 28vh)', flexShrink: 0 }}>
           <ImageSlot key={item.slotId} id={item.slotId} fit="contain" shape="rounded" radius={20} placeholder="Picture cue" />
