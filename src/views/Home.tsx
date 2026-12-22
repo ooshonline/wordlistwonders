@@ -35,6 +35,7 @@ export function Home() {
   const [copied, setCopied] = useState(false);
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const containerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const copyLink = async () => {
     try {
@@ -67,7 +68,8 @@ export function Home() {
     const pool: string[] = [];
     sets.forEach((set) => set.words.forEach((w) => pool.push(w.text)));
     if (!pool.length) return [];
-    const count = 20;
+    // A phone only has room above and below the title.
+    const count = window.innerWidth < 600 ? 8 : 20;
     const words: FloatWord[] = [];
     for (let i = 0; i < count; i++) {
       words.push({
@@ -144,6 +146,30 @@ export function Home() {
       }
     };
 
+    // Keep the words off the title and buttons: move any word that touches them
+    // out by the shortest route that stays on screen, and send it that way.
+    const avoidContent = (ph: Phys[], w: number, h: number) => {
+      const box = containerRef.current?.getBoundingClientRect();
+      const c = contentRef.current?.getBoundingClientRect();
+      if (!box || !c) return;
+      const gap = 14;
+      const left = c.left - box.left - gap;
+      const right = c.right - box.left + gap;
+      const top = c.top - box.top - gap;
+      const bottom = c.bottom - box.top + gap;
+      for (const p of ph) {
+        if (!p.measured) continue;
+        if (p.x + p.w <= left || p.x >= right || p.y + p.h <= top || p.y >= bottom) continue;
+        const exits = [
+          { ok: left - p.w >= 0, by: p.x + p.w - left, go: () => { p.x = left - p.w; p.vx = -Math.abs(p.vx); } },
+          { ok: right + p.w <= w, by: right - p.x, go: () => { p.x = right; p.vx = Math.abs(p.vx); } },
+          { ok: top - p.h >= 0, by: p.y + p.h - top, go: () => { p.y = top - p.h; p.vy = -Math.abs(p.vy); } },
+          { ok: bottom + p.h <= h, by: bottom - p.y, go: () => { p.y = bottom; p.vy = Math.abs(p.vy); } },
+        ].filter((e) => e.ok);
+        exits.sort((a, b) => a.by - b.by)[0]?.go();
+      }
+    };
+
     const tick = () => {
       const el0 = containerRef.current;
       const w = el0?.clientWidth || window.innerWidth;
@@ -177,6 +203,7 @@ export function Home() {
         }
       }
       separate(ph, w, h);
+      avoidContent(ph, w, h);
       for (let i = 0; i < els.length; i++) {
         const el = els[i];
         const p = ph[i];
@@ -202,7 +229,17 @@ export function Home() {
         background: C.paper,
       }}
     >
-      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+      {/* Hidden while the share panel is open: on a phone it leaves the words no room. */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          overflow: 'hidden',
+          pointerEvents: 'none',
+          opacity: shareOpen ? 0 : 1,
+          transition: 'opacity 0.2s',
+        }}
+      >
         {floatWords.map((fw, i) => (
           <div
             key={fw.key}
@@ -225,6 +262,7 @@ export function Home() {
         ))}
       </div>
       <div
+        ref={contentRef}
         style={{
           position: 'relative',
           textAlign: 'center',
