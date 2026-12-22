@@ -403,6 +403,13 @@ export function Home() {
             </div>
           </div>
         )}
+
+        <a
+          href="https://ribbitpond.com/"
+          style={{ fontSize: 14, fontWeight: 700, color: C.ink2, textDecoration: 'underline', textUnderlineOffset: 3 }}
+        >
+          More from Ribbit Pond
+        </a>
       </div>
     </div>
   );
