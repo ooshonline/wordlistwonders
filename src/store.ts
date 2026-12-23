@@ -13,6 +13,7 @@ import type {
 } from './types';
 import { SEED_SETS } from './seed';
 import { copyStarterSet } from './starterSets';
+import { findSame, linkedWordSet, type LinkedSet } from './linkSet';
 import { shuffle } from './generators/random';
 import { fillMissingClues } from './generators/clueSuggest';
 import { moveWordBy, moveWordTo, sameOrder, sortAZ, sortByTier } from './generators/wordOrder';
@@ -263,6 +264,8 @@ export interface StoreActions {
   // library
   setLibrarySearch: (v: string) => void;
   createSet: () => void;
+  /** Open the list a link brought (adding it if it's new) in the activity it asked for. */
+  openLinked: (link: LinkedSet) => void;
   duplicateSet: (id: string) => void;
   deleteSet: (id: string) => void;
   /** Add an already-parsed set (from an imported JSON file, F2), open it in the editor. */
@@ -736,6 +739,18 @@ export const useStore = create<Store>((set, get) => {
           },
         ],
         () => set({ currentSetId: id, view: 'editor' }),
+      );
+    },
+    openLinked: (link) => {
+      const have = findSame(get().sets, link.words);
+      const target = have ?? linkedWordSet(link, get().sets, Date.now());
+      mutateSets(
+        (sets) => (have ? sets : [...sets, target]),
+        () => {
+          get().openSet(target.id);
+          get().setMode(link.mode);
+          persist(get().sets, get().currentSetId);
+        },
       );
     },
     duplicateSet: (id) => {
