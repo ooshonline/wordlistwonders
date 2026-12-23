@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore, currentSet } from './store';
 import { SHEET_KINDS, type DisplayMode, type StylePreset, type ContentMode } from './types';
 import { C, DISPLAY, BODY } from './tokens';
@@ -153,7 +153,31 @@ function ModeGroup({ modes }: { modes: DisplayMode[] }) {
   );
 }
 
+// Whether the activity picker is folded away, remembered per browser.
+const PICKER_KEY = 'wordlist_wonders_picker_collapsed';
+
+function usePickerOpen(): [boolean, () => void] {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(PICKER_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    try {
+      localStorage.setItem(PICKER_KEY, next ? '0' : '1');
+    } catch {
+      /* storage unavailable: the choice just lasts for this visit */
+    }
+  };
+  return [open, toggle];
+}
+
 function Toolbar() {
+  const [pickerOpen, togglePicker] = usePickerOpen();
   const view = useStore((s) => s.view);
   const set = useStore(currentSet);
   const displayMode = useStore((s) => s.displayMode);
@@ -210,14 +234,30 @@ function Toolbar() {
 
       {isDisplay && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ ...groupLabel, color: C.teal }}>Worksheets</span>
-            <ModeGroup modes={PRINT_MODES} />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ ...groupLabel, color: C.orange }}>Class games</span>
-            <ModeGroup modes={PROJECT_MODES} />
-          </div>
+          <button
+            type="button"
+            onClick={togglePicker}
+            aria-expanded={pickerOpen}
+            aria-controls="vw-activity-picker"
+            aria-label={`${MODE_LABELS[displayMode]}, choose activity`}
+            style={pickerBtn}
+          >
+            {MODE_LABELS[displayMode]}
+            <svg
+              width="12"
+              height="8"
+              viewBox="0 0 12 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              style={{ transform: pickerOpen ? 'rotate(180deg)' : 'none' }}
+            >
+              <path d="M1.5 1.5 6 6l4.5-4.5" />
+            </svg>
+          </button>
 
           {isGrid && (
             <div style={{ display: 'flex', background: C.track, borderRadius: 999, padding: 4, gap: 2 }}>
@@ -352,6 +392,22 @@ function Toolbar() {
           >
             Presenter Mode
           </button>
+
+          {/* Last in the bar, on its own full-width row, so folding it away
+              never moves the controls above. */}
+          <div
+            id="vw-activity-picker"
+            style={{ display: pickerOpen ? 'flex' : 'none', flexWrap: 'wrap', gap: '12px 18px', flexBasis: '100%' }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ ...groupLabel, color: C.teal }}>Worksheets</span>
+              <ModeGroup modes={PRINT_MODES} />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ ...groupLabel, color: C.orange }}>Class games</span>
+              <ModeGroup modes={PROJECT_MODES} />
+            </div>
+          </div>
         </>
       )}
     </div>
@@ -438,6 +494,21 @@ const navLink: React.CSSProperties = {
   fontFamily: BODY,
   fontWeight: 700,
   fontSize: 15,
+  cursor: 'pointer',
+};
+const pickerBtn: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 10,
+  padding: '10px 18px',
+  borderRadius: 999,
+  background: C.track,
+  color: C.ink,
+  border: 'none',
+  fontFamily: BODY,
+  fontWeight: 800,
+  fontSize: 15,
+  whiteSpace: 'nowrap',
   cursor: 'pointer',
 };
 const navBtnOutline: React.CSSProperties = {
