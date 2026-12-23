@@ -4,9 +4,11 @@ import { App } from './App';
 import { releaseClickedRadios } from './components/activityKeys';
 import { readLink } from './linkSet';
 import { useStore } from './store';
+import { startUsage } from './usage';
 import './index.css';
 
 releaseClickedRadios();
+startUsage();
 
 // A link can bring its own word list (see linkSet.ts). The hash is cleared once
 // read, so a refresh or a bookmark doesn't add the list again.
